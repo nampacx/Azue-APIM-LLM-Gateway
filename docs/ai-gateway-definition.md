@@ -24,7 +24,7 @@
 | [`infra/config/heimdal.json`](../infra/config/heimdal.json) | models, tier mapping, limits, demo users |
 | [`infra/modules/network.bicep`](../infra/modules/network.bicep) | VNet + subnet delegated to `Microsoft.App/environments` for the gateway's backend traffic |
 | [`infra/modules/ai-gateway.bicep`](../infra/modules/ai-gateway.bicep) | gateway, providers, models, aliases, keys, tool server, telemetry exporter |
-| [`infra/modules/rbac.bicep`](../infra/modules/rbac.bicep) | *Foundry User* for the gateway identity on the Foundry account (+ demo operator roles) |
+| [`infra/modules/rbac.bicep`](../infra/modules/rbac.bicep) | demo operator roles (the gateway's own *Foundry User* role is in `ai-gateway.bicep`) |
 | [`infra/modules/mcp-function.bicep`](../infra/modules/mcp-function.bicep) | the Function app that answers MCP calls |
 
 ---
@@ -64,7 +64,7 @@ A **registered model** points at an existing deployment. Nothing is deployed by 
 | `tier-pym` | `gpt-6-luna` | small model |
 | `tier-stark` | `gpt-5-6-terra` | medium model |
 | `tier-thanos` | `gpt-6-1-sol` | large model |
-| `heimdal-auto` | pym → stark → thanos | **failover chain**, not routing. See [routing.md](routing.md) |
+| `heimdal-auto` | pym → stark → thanos | **fallback chain** (priorities + `fallback` policy), not routing. See [routing.md](routing.md) |
 | one per deployment | that deployment | explicit choice, same name as the deployment |
 | one per Ollama model | that model | name with `:` and `_` replaced by `-` |
 
@@ -72,7 +72,7 @@ A **registered model** points at an existing deployment. Nothing is deployed by 
 
 ## 🔨 4. Limits
 
-Every alias carries two inline policies. Both count per caller (`counterKey: identity`) across the whole workspace (`scope: workspace`).
+Every alias carries two inline policies. Both count per caller (`counterKey: identity`) across the whole workspace (`scope: workspace`). 🧪 Whether alias-level policies with workspace scope behave like this is unverified; the [migration guide](https://learn.microsoft.com/azure/ai-gateway/migrate-api-management) places token limits on model registrations and rate limits on one `default` workspace baseline.
 
 | Policy | Value | Note |
 |---|---|---|
@@ -96,8 +96,8 @@ One `apiKeys` resource per entry of `demoUsers`: `thor`, `loki`, `hulk`, `black-
 | Name / path | `shield-mcp` / `shield-mcp` |
 | Type | `mcp`, one endpoint to `https://<function>/runtime/webhooks/mcp` |
 | Backend auth | secret header `x-functions-key` with the Function's `mcp_extension` key |
-| Policy | `requestRateLimit` 30 calls per minute per caller |
-| Transport | `streamableHttp` 🧪 |
+| Policy | `requestRateLimit` 30 calls per minute per caller 🧪 (placement unverified) |
+| Transport | `streamableHttp` (the only value in the schema) |
 
 🦸 Tools served by the Function: `list_avengers`, `get_avenger`, `get_mission_status`, `locate_infinity_stone`.
 

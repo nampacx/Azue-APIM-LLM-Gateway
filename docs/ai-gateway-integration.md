@@ -50,7 +50,7 @@ The helpers in [heimdal_helpers.py](../notebooks/heimdal_helpers.py) (`client()`
 
 ## 2. 🔨 Limits and identity
 
-The key is the identity (see [user.md](user.md)). A `tokenLimit` and a `costLimit` count per key. Exceeding the token limit returns **429**. Numbers and the premium difference: [ai-gateway-definition.md](ai-gateway-definition.md#-4-limits).
+The key is the identity (see [user.md](user.md)). A `tokenLimit` and a `costLimit` count per key. Exceeding a limit is rejected by the gateway; the status code is 🧪 unverified (the APIM version returned 429 for tokens, 403 for quotas), and the notebooks assume 429. Numbers and the premium difference: [ai-gateway-definition.md](ai-gateway-definition.md#-4-limits).
 
 ---
 

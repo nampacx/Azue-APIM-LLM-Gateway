@@ -80,6 +80,19 @@ resource exporter 'Microsoft.ApiManagement/aigateways/workspaces/telemetryExport
 }
 
 // ---- Providers ------------------------------------------------------------
+// Foundry User (formerly Azure AI User) for the gateway identity. Created here so the provider and models depend on it.
+var foundryUserRoleId = '53ca6127-db72-4b80-b1b0-d745d6d5456d'
+
+resource gatewayFoundryUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundryAccount.id, gateway.id, foundryUserRoleId)
+  scope: foundryAccount
+  properties: {
+    principalId: gateway.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUserRoleId)
+  }
+}
+
 resource foundry 'Microsoft.ApiManagement/aigateways/workspaces/modelProviders@2026-11-01' = {
   parent: workspace
   name: foundryProvider
@@ -92,6 +105,7 @@ resource foundry 'Microsoft.ApiManagement/aigateways/workspaces/modelProviders@2
     }
     authentication: { managedIdentity: {} } // system-assigned identity of the gateway
   }
+  dependsOn: [gatewayFoundryUser]
 }
 
 // Local Ollama through an ngrok tunnel: OpenAI-compatible surface on /v1, ngrok basic auth injected as a secret header.
@@ -193,7 +207,7 @@ var tierAliases = [
   { name: 'tier-pym', targets: [tierModels.pym], desc: 'Small/simple prompts (tier pym)' }
   { name: 'tier-stark', targets: [tierModels.stark], desc: 'Medium prompts (tier stark)' }
   { name: 'tier-thanos', targets: [tierModels.thanos], desc: 'Large/reasoning prompts (tier thanos)' }
-  // Not content-based routing: lowest tier first, the next tier only takes over when the previous one fails (see failures below).
+  // Not content-based routing: lowest tier first, the next tiers only take over through the fallback policy below.
   { name: 'heimdal-auto', targets: [tierModels.pym, tierModels.stark, tierModels.thanos], desc: 'Default alias: cheapest tier first, failover to the larger tiers' }
 ]
 
@@ -208,11 +222,17 @@ resource tierAliasRes 'Microsoft.ApiManagement/aigateways/workspaces/aliases@202
       priority: i
     }]
     selectionOrder: ['priority']
-    failures: [
-      { when: '@cel(failure.statusCode == 429 || failure.statusCode >= 500)' }
-    ]
-    maxRetryAttempts: length(a.targets) - 1
-    policies: aliasPolicies
+    // Documented `fallback` policy (circuit breaker): after `threshold` consecutive failures of the first target,
+    // requests go to the next targets for `tripDurationSeconds`. Exact semantics are unverified.
+    policies: concat(aliasPolicies, length(a.targets) > 1 ? [
+      {
+        type: 'fallback'
+        scope: 'resource'
+        threshold: 3
+        tripDurationSeconds: 60
+        fallbackTargets: map(skip(a.targets, 1), t => { modelId: modelId(gatewayName, foundryProvider, t) })
+      }
+    ] : [])
   }
   dependsOn: [foundryModelRes, apiKeys]
 }]
@@ -269,6 +289,7 @@ resource mcpServer 'Microsoft.ApiManagement/aigateways/workspaces/toolServers@20
         }
       }
     ]
+    // Placement of rate limits is unverified: the migration guide describes one baseline on the default workspace.
     policies: [
       {
         type: 'requestRateLimit'

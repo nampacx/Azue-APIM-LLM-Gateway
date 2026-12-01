@@ -23,8 +23,8 @@ flowchart LR
   A -->|tier-stark| S[gpt-5-6-terra]
   A -->|tier-thanos| T[gpt-6-1-sol]
   A -->|heimdal-auto| P
-  P -.->|429 or 5xx| S
-  S -.->|429 or 5xx| T
+  P -.->|fallback policy| S
+  S -.->|fallback policy| T
 ```
 
 ---
@@ -43,9 +43,9 @@ Defined in [ai-gateway.bicep](../infra/modules/ai-gateway.bicep), tier mapping i
 
 ## 2. 🔁 What `heimdal-auto` really does
 
-It always starts at priority 0 (`gpt-6-luna`). It moves to the next priority only when the failure rule matches: `@cel(failure.statusCode == 429 || failure.statusCode >= 500)`, with `maxRetryAttempts` set to the number of fallbacks.
+It always starts at priority 0 (`gpt-6-luna`). The next tiers are listed in a documented `fallback` policy (`threshold: 3`, `tripDurationSeconds: 60`, `fallbackTargets` stark and thanos): after three consecutive failures the circuit opens and requests go to the fallback targets for a minute.
 
-> ⚠️ This is **availability failover, not prompt routing**. A hard prompt still goes to the small model. The CEL expression and the failure fields are 🧪 unverified.
+> ⚠️ This is **availability failover, not prompt routing**. A hard prompt still goes to the small model. The field names come from the resource reference; how the circuit behaves is 🧪 unverified.
 
 ---
 

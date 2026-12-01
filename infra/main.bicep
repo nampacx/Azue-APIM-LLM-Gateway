@@ -114,7 +114,6 @@ module rbac 'modules/rbac.bicep' = {
   name: 'rbac'
   params: {
     foundryAccountName: foundry.outputs.accountName
-    gatewayPrincipalId: gateway.outputs.principalId
     workspaceName: monitoring.outputs.workspaceName
     deployerPrincipalId: deployerPrincipalId
     deployerPrincipalType: deployerPrincipalType

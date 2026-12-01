@@ -1,6 +1,5 @@
-// Gateway (Bifrost) managed identity may call the models (Foundry User, like the `az aigateway model-provider create` import does); the demo operator gets the data-plane roles the notebooks need.
+// The gateway's own Foundry User role lives in ai-gateway.bicep (the provider depends on it). The demo operator gets the data-plane roles the notebooks need.
 param foundryAccountName string
-param gatewayPrincipalId string
 param workspaceName string
 
 @description('Object id of the demo operator; empty = no operator role assignments.')
@@ -18,16 +17,6 @@ resource account 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
 
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
   name: workspaceName
-}
-
-resource gatewayFoundryUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(account.id, gatewayPrincipalId, foundryUserRoleId)
-  scope: account
-  properties: {
-    principalId: gatewayPrincipalId
-    principalType: 'ServicePrincipal'
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUserRoleId)
-  }
 }
 
 resource deployerAiUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(deployerPrincipalId)) {

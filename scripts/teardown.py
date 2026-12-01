@@ -21,6 +21,8 @@ def main() -> None:
     run("group", "delete", "-n", args.resource_group, "--yes")
     print("Foundry accounts are soft-deleted; purge them if you want to reuse the same names:")
     print("  az cognitiveservices account list-deleted / purge")
+    print("If this environment was created by the APIM version of this repo, also purge the APIM instance:")
+    print("  az apim deletedservice list / purge")
 
 
 if __name__ == "__main__":

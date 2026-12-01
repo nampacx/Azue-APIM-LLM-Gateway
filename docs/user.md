@@ -39,7 +39,7 @@ Clients send it as `Authorization: Bearer <key>`. The key is never forwarded to 
 
 | Policy | Counter |
 |---|---|
-| `tokenLimit` | tokens per minute per key, shared across aliases |
+| `tokenLimit` | tokens per minute per key (🧪 shared across aliases if workspace scope works as assumed) |
 | `costLimit` | dollars per day per key, premium override by key id |
 | MCP `requestRateLimit` | calls per minute per key |
 

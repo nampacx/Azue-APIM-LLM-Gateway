@@ -2,7 +2,7 @@
 
 > 💡 **TL;DR:** A model that runs **on your own machine** in [Ollama](https://ollama.com) can sit behind the same AI Gateway as the Foundry models. `scripts/ollama_tunnel.py` exposes it through an ngrok tunnel protected by basic auth. Bicep registers it as a **custom model provider** with one model and one alias per Ollama model.
 >
-> ⚠️ **Status:** the tunnel script is unchanged and still works as before. The gateway side (custom provider, secret headers) was rewritten from the [2026-11-01 reference](https://learn.microsoft.com/azure/templates/microsoft.apimanagement/2026-11-01/aigateways/workspaces/modelproviders) and is **not deployed or tested**. It also assumes a gateway can reach an ngrok URL on the public internet.
+> ⚠️ **Status:** the tunnel script was not modified apart from log text; it has not been re-run for this rework. The gateway side (custom provider, secret headers) was rewritten from the [2026-11-01 reference](https://learn.microsoft.com/azure/templates/microsoft.apimanagement/2026-11-01/aigateways/workspaces/modelproviders) and is **not deployed or tested**. It also assumes a gateway can reach an ngrok URL on the public internet.
 
 ---
 

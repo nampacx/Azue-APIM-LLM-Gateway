@@ -147,13 +147,20 @@ def wire_mcp_key(rg: str, app: str, gateway: str) -> str:
     sub = az("account", "show", "--query", "id", "-o", "tsv")
     url = (f"https://management.azure.com/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.ApiManagement"
            f"/aigateways/{gateway}/workspaces/default/toolServers/shield-mcp?api-version={GATEWAY_API}")
-    current = az_json("rest", "--method", "get", "--url", url)
-    endpoints = current["properties"]["endpoints"]
+    got = subprocess.run([AZ, "rest", "--method", "get", "--url", url, "-o", "json"], capture_output=True, text=True)
+    if got.returncode != 0:
+        print(f"WARNING: could not read the tool server: {got.stderr.strip()}")
+        return key
+    endpoints = json.loads(got.stdout)["properties"]["endpoints"]
     for ep in endpoints:
         ep["authentication"] = {"headers": [{"name": "x-functions-key", "value": key}]}
     body = json.dumps({"properties": {"endpoints": endpoints}})
-    az("rest", "--method", "patch", "--url", url, "--body", body)
-    print("Wired Function MCP key into the gateway tool server 'shield-mcp'.")
+    result = subprocess.run([AZ, "rest", "--method", "patch", "--url", url, "--body", body], capture_output=True, text=True)
+    if result.returncode != 0:
+        print("WARNING: could not patch the tool server with the Function key (UNVERIFIED call).\n"
+              f"{result.stderr.strip()}\nThe key is stored as HEIMDAL_MCP_KEY; run `azd provision` to push it through Bicep.")
+    else:
+        print("Wired Function MCP key into the gateway tool server 'shield-mcp'.")
     return key
 
 

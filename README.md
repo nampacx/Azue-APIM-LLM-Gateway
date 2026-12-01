@@ -14,6 +14,8 @@
 | optional local Ollama via ngrok | Ollama is a **custom model provider** | per-tier token limits (premium gets a bigger **dollar** budget instead) |
 | Application Insights telemetry | exporter instead of APIM loggers | workbook, KQL helpers, MAI-Thinking-1 routing, Foundry Bicep connection |
 
+> 🚧 **Upgrading an existing environment?** Provision into a **fresh** environment (or run `azd down --purge` first). The APIM instance from the old version would keep billing, and the subnet changes its delegation from `Microsoft.Web/serverFarms` to `Microsoft.App/environments`, which is likely to be rejected while APIM occupies it.
+
 📚 **Docs:** [📖 story.md](story.md) (partly outdated) · [🌈 docs/ai-gateway-definition.md](docs/ai-gateway-definition.md) – what is defined · [🔍 docs/ai-gateway-integration.md](docs/ai-gateway-integration.md) – how a request flows, what moved from APIM · [🛡️ docs/user.md](docs/user.md) – identity · [🔀 docs/routing.md](docs/routing.md) – aliases instead of a router · [🦙 docs/local-ollama.md](docs/local-ollama.md) – local Ollama
 
 ---
@@ -120,7 +122,7 @@ Open `notebooks/` in VS Code with the `.venv` kernel. The notebooks read `.env` 
 ---
 
 ## ⚠️ Known notes / caveats
-- 🧪 **Unverified guesses** (confirm on the first deployment): SKU name `Premium`, the `failures` CEL expression of `heimdal-auto`, tool server `transport: streamableHttp`, the tool server runtime URL, model endpoint paths for Foundry, the delegated subnet size and the kept service endpoint for the Function.
+- 🧪 **Unverified guesses** (confirm on the first deployment): SKU name `Premium`, the `fallback` policy semantics of `heimdal-auto`, workspace-scoped counters and the tool server `requestRateLimit`, the tool server runtime URL, model endpoint paths for Foundry, the delegated subnet size and the kept service endpoint for the Function.
 - 🔒 The Function only accepts traffic from the gateway's backend subnet. Calling it directly returns 403.
 - 🔑 A runtime API key is gateway-wide. Keep `.env` private.
 - 📊 No dashboard is shipped: the gateway telemetry schema was not checked.
