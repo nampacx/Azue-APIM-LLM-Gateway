@@ -8,11 +8,11 @@ Single source of truth for AI coding agents (Claude Code, GitHub Copilot, others
 Read this section before you create or change any `.md` file (docs, README, guides).
 If your tool supports skills, use the `write-docs` skill ([.claude/skills/write-docs/SKILL.md](.claude/skills/write-docs/SKILL.md)); it runs these rules as a checklist.
 
-Reference example: [docs/user.md](docs/user.md). Match its style.
+Reference example: [aigw/docs/user.md](aigw/docs/user.md). Match its style.
 
 ### Where
-- Topic docs go in `docs/`, named in lowercase (`user.md`, `ai-gateway-definition.md`).
-- Link to the code instead of copying it. Use relative links, for example `[ai-gateway.bicep](../infra/modules/ai-gateway.bicep)`.
+- The repo has two self-contained versions, `apim/` and `aigw/`. Topic docs go in that version's `docs/`, named in lowercase (`user.md`, `ai-gateway-definition.md`). Only the root `README.md` is shared.
+- Link to the code instead of copying it. Use relative links, for example ``[ai-gateway.bicep](../infra/modules/ai-gateway.bicep)``.
 - Quote only the short snippet the reader needs (a policy line, a JSON block).
 
 ### Structure (information flow)
@@ -35,4 +35,4 @@ Reference example: [docs/user.md](docs/user.md). Match its style.
 ### Before you finish
 - Re-read the document top to bottom for information flow.
 - Check that every link and file name exists.
-- Keep `README.md` links to new docs up to date.
+- Keep the version's `README.md` links to new docs up to date. Say in the root README when a version's status changes.

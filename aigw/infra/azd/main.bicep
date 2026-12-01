@@ -3,7 +3,7 @@ targetScope = 'subscription'
 
 @minLength(1)
 @maxLength(32)
-@description('azd environment name, e.g. "dev". Becomes the resource group `rg-hmdl-<environmentName>`.')
+@description('azd environment name, e.g. "dev". Becomes the resource group `rg-hmdl-aigw-<environmentName>`.')
 param environmentName string
 
 @description('Azure region (also the subscription-level deployment location). Use swedencentral for model availability.')
@@ -36,7 +36,7 @@ param principalId string = ''
 param principalType string = 'User'
 
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
-  name: 'rg-hmdl-${environmentName}'
+  name: 'rg-hmdl-aigw-${environmentName}'
   location: location
   tags: {
     project: 'heimdal'

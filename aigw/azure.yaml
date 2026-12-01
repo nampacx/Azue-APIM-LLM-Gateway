@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: heimdal-aigw
+metadata:
+  template: heimdal-ai-gateway
+
+infra:
+  provider: bicep
+  path: infra/azd
+  module: main
+
+services:
+  shield-mcp:            # S.H.I.E.L.D. MCP server (Python Azure Function, Flex Consumption)
+    project: ./src/shield-mcp
+    language: python
+    host: function
+
+hooks:
+  preprovision:          # local Ollama via ngrok (no-op unless HEIMDAL_ENABLE_OLLAMA=true): check/start ollama + ngrok, pull model, set HEIMDAL_OLLAMA_URL
+    posix: { shell: sh, run: 'python scripts/ollama_tunnel.py' }
+    windows: { shell: pwsh, run: 'python scripts/ollama_tunnel.py; exit $LASTEXITCODE' }
+  predeploy:            # nothing to do; kept for symmetry
+    posix: { shell: sh, run: 'echo "Deploying S.H.I.E.L.D. MCP function..."' }
+    windows: { shell: pwsh, run: 'Write-Host "Deploying S.H.I.E.L.D. MCP function..."' }
+  postdeploy:            # wire function key into the AI Gateway tool server + write .env (needs the aigateway CLI extension) for the notebooks
+    posix: { shell: sh, run: 'python scripts/azd_hook.py' }
+    windows: { shell: pwsh, run: 'python scripts/azd_hook.py' }

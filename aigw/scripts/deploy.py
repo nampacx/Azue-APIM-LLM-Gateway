@@ -215,7 +215,7 @@ def azd_hook() -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Deploy HEIMDAL (Azure AI Gateway) to Azure")
-    p.add_argument("--resource-group", default="rg-hmdl-dev")
+    p.add_argument("--resource-group", default="rg-hmdl-aigw-dev")
     p.add_argument("--location", default="swedencentral")
     p.add_argument("--check-models", action="store_true")
     p.add_argument("--skip-infra", action="store_true")

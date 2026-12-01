@@ -1,4 +1,4 @@
-"""Delete the HEIMDAL resource group (and purge soft-deleted Foundry accounts)."""
+"""Delete the HEIMDAL resource group (and purge soft-deleted APIM / Foundry accounts)."""
 import argparse
 import shutil
 import subprocess
@@ -19,10 +19,8 @@ def main() -> None:
     if not args.yes and input(f"Delete resource group {args.resource_group}? [y/N] ").lower() != "y":
         return
     run("group", "delete", "-n", args.resource_group, "--yes")
-    print("Foundry accounts are soft-deleted; purge them if you want to reuse the same names:")
-    print("  az cognitiveservices account list-deleted / purge")
-    print("If this environment was created by the APIM version of this repo, also purge the APIM instance:")
-    print("  az apim deletedservice list / purge")
+    print("APIM and Foundry accounts are soft-deleted; purge them if you want to reuse the same names:")
+    print("  az apim deletedservice list / purge   |   az cognitiveservices account list-deleted / purge")
 
 
 if __name__ == "__main__":
