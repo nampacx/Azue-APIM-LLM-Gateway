@@ -1,4 +1,4 @@
-"""azd postdeploy hook: wires the Function MCP key into APIM and writes .env for the notebooks."""
+"""azd postdeploy hook: wires the Function MCP key into the AI Gateway tool server and writes .env for the notebooks."""
 import sys
 from pathlib import Path
 

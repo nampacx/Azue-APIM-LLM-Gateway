@@ -1,5 +1,5 @@
-// Bifrost's outbound lane: a VNet subnet for APIM (v2) outbound VNet integration.
-// The gateway itself stays public; the subnet only gives APIM's outbound calls a network identity, so the
+// Bifrost's outbound lane: a VNet subnet for the AI Gateway's backend connectivity (`properties.backend.subnet`).
+// The gateway itself stays public; the subnet only gives its outbound calls a network identity, so the
 // MCP Function can accept traffic from this subnet (service endpoint) and deny everything else.
 param location string
 param vnetName string
@@ -7,7 +7,7 @@ param nsgName string
 param tags object
 
 param addressPrefix string = '10.42.0.0/16'
-param apimSubnetPrefix string = '10.42.1.0/24' // min /27, /24 recommended for scaling
+param gatewaySubnetPrefix string = '10.42.1.0/24' // size not verified for AI Gateway; /24 is a safe superset
 
 resource nsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
   name: nsgName
@@ -16,7 +16,7 @@ resource nsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
   properties: {
     securityRules: [
       {
-        name: 'allow-keyvault-outbound' // APIM dependency (named values, certificates)
+        name: 'allow-keyvault-outbound' // kept from the APIM setup; harmless, remove if your gateway does not need it
         properties: {
           priority: 100
           direction: 'Outbound'
@@ -40,12 +40,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
     addressSpace: { addressPrefixes: [addressPrefix] }
     subnets: [
       {
-        name: 'snet-apim-outbound'
+        name: 'snet-gateway-outbound'
         properties: {
-          addressPrefix: apimSubnetPrefix
+          addressPrefix: gatewaySubnetPrefix
           networkSecurityGroup: { id: nsg.id }
           delegations: [
-            { name: 'apim-v2-integration', properties: { serviceName: 'Microsoft.Web/serverFarms' } }
+            { name: 'ai-gateway-backend', properties: { serviceName: 'Microsoft.App/environments' } } // required by aigateways.properties.backend.subnet
           ]
           // Calls to *.azurewebsites.net leave via the service endpoint, so the Function sees this subnet.
           serviceEndpoints: [{ service: 'Microsoft.Web' }]
@@ -55,4 +55,4 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
   }
 }
 
-output apimSubnetId string = vnet.properties.subnets[0].id
+output gatewaySubnetId string = vnet.properties.subnets[0].id

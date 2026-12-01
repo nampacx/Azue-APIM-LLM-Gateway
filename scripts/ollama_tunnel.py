@@ -1,4 +1,4 @@
-"""Heimdal's local lane: a model on your own machine (Ollama), exposed to APIM through an ngrok tunnel.
+"""Heimdal's local lane: a model on your own machine (Ollama), exposed to the AI Gateway through an ngrok tunnel.
 
 Runs as the azd `preprovision` hook (and from scripts/deploy.py) when HEIMDAL_ENABLE_OLLAMA=true:
   1. Ollama installed?  serving on localhost:11434?  (starts `ollama serve` if not)  model(s) pulled?  (pulls if not)
@@ -311,7 +311,7 @@ def ensure() -> dict[str, str]:
     result = {"HEIMDAL_OLLAMA_URL": url, "HEIMDAL_OLLAMA_MODELS": ",".join(models), "HEIMDAL_OLLAMA_AUTH": auth}
     for k, v in result.items():
         azd_set(k, v)
-    log(f"APIM backend 'asgard-ollama' -> {url}/v1 for model(s): {', '.join(models)}")
+    log(f"gateway provider 'asgard-ollama' -> {url}/v1 for model(s): {', '.join(models)}")
     return result
 
 
@@ -330,7 +330,7 @@ def stop() -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Expose a local Ollama model to APIM via ngrok")
+    p = argparse.ArgumentParser(description="Expose a local Ollama model to the AI Gateway via ngrok")
     p.add_argument("--stop", action="store_true", help="stop the processes this script started")
     args = p.parse_args()
     stop() if args.stop else ensure()

@@ -4,15 +4,16 @@
 
 Asgard (your company) has many heroes (users and agents) who all want to talk to powerful models (**Microsoft Foundry**).
 Letting everyone call the models directly means no idea who spends what, no limits, and no way to steer traffic.
-So we put a guardian on the bridge: **Azure API Management – the Bifrost**. The notebooks walk through its powers, one chapter at a time. Chapters 00–08 use only Foundry models. Chapter 09 is an optional extra lane to a model on your own laptop.
+So we put a guardian on the bridge: **the Azure AI Gateway – the Bifrost**. The notebooks walk through its powers, one chapter at a time. Chapters 00–08 use only Foundry models. Chapter 09 is an optional extra lane to a model on your own laptop.
 
 ```
 ⚡ 00 setup → 🌈 01 first call → 👁️ 02 usage → 📏 03 length → 🧠 04 complexity → 🔨 05 limits → 🛡️ 06 MCP → 🤖 07 Foundry agent → 🦸 08 agent framework → 🦙 09 local lane (optional)
 ```
 
-What is configured in APIM is described in [docs/apim-definition.md](docs/apim-definition.md); how it works in
-[docs/apim-integration.md](docs/apim-integration.md); the policies and the routing rules, with their XML, in
-[docs/policies.md](docs/policies.md) and [docs/routing.md](docs/routing.md).
+> ⚠️ **The story is partly outdated.** The repo moved from API Management to the AI Gateway service. The notebooks were **not** rewritten: 03 and 04 (the router) are obsolete, 02 and 07 need rework and the others may break on removed fields. Each notebook starts with a notice. Nothing was deployed or tested.
+
+What is configured in the gateway is described in [docs/ai-gateway-definition.md](docs/ai-gateway-definition.md); how it works in
+[docs/ai-gateway-integration.md](docs/ai-gateway-integration.md); what happened to routing in [docs/routing.md](docs/routing.md).
 
 ## 🎬 Chapters
 
@@ -23,7 +24,7 @@ the deployment is complete (gateway URL, user keys). `azd up` is the main deploy
 ### 🌈 01 · `01_bifrost_basic_call` – Crossing the Bifrost
 The first call. An OpenAI-compatible request goes to the gateway with only a gateway URL and a personal key – no Foundry
 endpoint, no credentials. The response headers `x-heimdal-user|tier|model|route-reason` reveal who asked and which model answered.
-The same door also serves the **Responses API** (same router) and **embeddings** (no router, see [docs/embeddings-mcp-policies.md](docs/embeddings-mcp-policies.md)). A short optional cell shows a local model; the full tour is chapter 09.
+The same door also serves the **Responses API** (same router) and **embeddings** (no router). A short optional cell shows a local model; the full tour is chapter 09.
 
 ### 👁️ 02 · `02_all_seeing_eye_usage` – Token usage per user
 Five heroes (`thor`, `loki`, `hulk`, `black-widow`, `tony-stark`) generate traffic. The notebook then queries Log Analytics (KQL):

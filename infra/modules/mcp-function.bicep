@@ -6,7 +6,7 @@ param planName string
 @maxLength(24)
 param storageName string
 param appInsightsConnectionString string
-@description('Only this subnet (APIM outbound VNet integration) may call the Function; everything else gets 403.')
+@description('Only this subnet (AI Gateway backend subnet) may call the Function; everything else gets 403.')
 param allowedSubnetId string
 param tags object
 
@@ -74,11 +74,11 @@ resource func 'Microsoft.Web/sites@2024-04-01' = {
       }
     }
     siteConfig: {
-      // Gateway-only: the MCP endpoint is reachable from APIM's subnet only (clients must go through APIM).
+      // Gateway-only: the MCP endpoint is reachable from the AI Gateway's backend subnet only (clients must go through the gateway).
       ipSecurityRestrictionsDefaultAction: 'Deny'
       ipSecurityRestrictions: [
         {
-          name: 'allow-bifrost-apim'
+          name: 'allow-bifrost-gateway'
           action: 'Allow'
           priority: 100
           vnetSubnetResourceId: allowedSubnetId

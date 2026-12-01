@@ -1,11 +1,10 @@
 using 'main.bicep'
 
-// Deployment-specific values only. Models, tiers, router defaults, token limits and demo users live in
+// Deployment-specific values only. Models, tiers, limits and demo users live in
 // infra/config/heimdal.json (shared with azd, scripts/deploy.py and the notebooks).
 
 param location = 'swedencentral'
-param publisherEmail = readEnvironmentVariable('HEIMDAL_PUBLISHER_EMAIL', 'heimdal@example.com')
-param apimSku = 'StandardV2'
+param gatewaySku = 'Premium'
 
 // MAI-Thinking-1 (preview) has 0 default quota: request GlobalStandard quota, then `HEIMDAL_ENABLE_MAI=true`.
 param enableMai = toLower(readEnvironmentVariable('HEIMDAL_ENABLE_MAI', 'false')) == 'true'

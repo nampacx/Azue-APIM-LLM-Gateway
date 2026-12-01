@@ -9,9 +9,6 @@ param environmentName string
 @description('Azure region (also the subscription-level deployment location). Use swedencentral for model availability.')
 param location string
 
-@description('Publisher e-mail for APIM.')
-param publisherEmail string
-
 @description('"true" to deploy MAI-Thinking-1 (needs GlobalStandard quota).')
 param enableMai string = 'false'
 
@@ -53,7 +50,6 @@ module heimdal '../main.bicep' = {
   params: {
     location: location
     environment: environmentName
-    publisherEmail: publisherEmail
     enableMai: toLower(enableMai) == 'true'
     enableOllama: toLower(enableOllama) == 'true'
     ollamaUrl: ollamaUrl
@@ -68,13 +64,11 @@ module heimdal '../main.bicep' = {
 // azd turns outputs into environment variables (used by scripts/azd_hook.py).
 output AZURE_LOCATION string = location
 output AZURE_RESOURCE_GROUP string = rg.name
-output HEIMDAL_APIM_NAME string = heimdal.outputs.apimName
-output HEIMDAL_GATEWAY_URL string = heimdal.outputs.gatewayUrl
+output HEIMDAL_GATEWAY_NAME string = heimdal.outputs.gatewayName
+output HEIMDAL_GATEWAY_HOSTNAME string = heimdal.outputs.gatewayHostname
 output HEIMDAL_FOUNDRY_ACCOUNT string = heimdal.outputs.foundryAccountName
 output HEIMDAL_FOUNDRY_PROJECT string = heimdal.outputs.foundryProjectName
-output HEIMDAL_FOUNDRY_CONNECTION string = heimdal.outputs.foundryConnectionName
 output HEIMDAL_FUNCTION_APP string = heimdal.outputs.functionAppName
 output HEIMDAL_APPINSIGHTS string = heimdal.outputs.appInsightsName
 output HEIMDAL_LOG_WORKSPACE_ID string = heimdal.outputs.logAnalyticsWorkspaceId
-output HEIMDAL_WORKBOOK_ID string = heimdal.outputs.tokenUsageWorkbookId
 output HEIMDAL_OLLAMA_ENABLED bool = heimdal.outputs.ollamaEnabled

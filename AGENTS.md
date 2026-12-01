@@ -11,8 +11,8 @@ If your tool supports skills, use the `write-docs` skill ([.claude/skills/write-
 Reference example: [docs/user.md](docs/user.md). Match its style.
 
 ### Where
-- Topic docs go in `docs/`, named in lowercase (`user.md`, `apim-definition.md`).
-- Link to the code instead of copying it. Use relative links, for example `[apim-apis.bicep](../infra/modules/apim-apis.bicep)`.
+- Topic docs go in `docs/`, named in lowercase (`user.md`, `ai-gateway-definition.md`).
+- Link to the code instead of copying it. Use relative links, for example `[ai-gateway.bicep](../infra/modules/ai-gateway.bicep)`.
 - Quote only the short snippet the reader needs (a policy line, a JSON block).
 
 ### Structure (information flow)
